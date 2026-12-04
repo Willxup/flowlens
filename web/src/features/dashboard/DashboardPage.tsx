@@ -245,15 +245,6 @@ export function DashboardPage({
                   ? "历史分析"
                   : "质量与存储"}
           </h1>
-          <p className="workspace-intro">
-            {workspace === "overview"
-              ? "沿着每一次采样，观察流量的方向与变化。"
-              : workspace === "targets"
-                ? "从全局流量走向具体端点，查看可归因的连接。"
-                : workspace === "history"
-                  ? "把速率、累计流量与采集质量放在同一条时间线上。"
-                  : "理解采集状态、归因边界与本地存储健康。"}
-          </p>
         </div>
         {workspace === "overview" ? (
           <div className="head-live-label">
@@ -643,9 +634,6 @@ export function DashboardPage({
                   ? "采集处于降级状态"
                   : "采集不可用"}
             </h2>
-            <p>
-              全局字节数来自计数器；目标与维度来自连接采样，因此归因结果可能缺失或近似。
-            </p>
             <div className="health-tags">
               <span>采集状态：{status.reason}</span>
               <span>时区：{status.timezone}</span>
