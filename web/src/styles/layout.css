@@ -384,7 +384,7 @@
   display: block;
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: clamp(2.4rem, 4vw, 4.8rem);
+  font-size: 38px;
   line-height: 1.1;
   letter-spacing: -0.08em;
   font-weight: 650;
@@ -882,7 +882,7 @@
     gap: 15px;
   }
   .signal-number strong {
-    font-size: clamp(2rem, 3.3vw, 3rem);
+    font-size: 38px;
   }
   .history-details,
   .health-grid {
@@ -1108,7 +1108,7 @@
   padding: 10px 0 12px;
 }
 .signal-number strong {
-  font-size: clamp(2.3rem, 3.4vw, 3.7rem);
+  font-size: 38px;
 }
 .signal-connections {
   padding: 10px 0 3px;
@@ -1236,7 +1236,7 @@
 }
 @media (max-width: 650px) {
   .signal-number strong {
-    font-size: clamp(1.55rem, 6vw, 2.5rem);
+    font-size: clamp(24px, 5.5vw, 30px);
   }
   .signal-chart .chart-shell {
     min-height: 230px;
