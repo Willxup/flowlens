@@ -768,7 +768,7 @@
   color: var(--green);
 }
 .health-status.is-degraded {
-  color: var(--warning);
+  color: var(--upload);
 }
 .health-status.is-failed {
   color: var(--danger);
