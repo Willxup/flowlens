@@ -890,9 +890,6 @@
     grid-template-columns: minmax(225px, 0.8fr) minmax(0, 1.2fr);
     gap: 15px;
   }
-  .signal-number strong {
-    font-size: 38px;
-  }
   .history-details,
   .health-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -966,7 +963,7 @@
     min-width: 0;
   }
   .signal-number strong {
-    font-size: clamp(1.55rem, 6vw, 2.5rem);
+    font-size: clamp(24px, 5.5vw, 30px);
   }
   .signal-number small {
     display: none;
@@ -1116,9 +1113,6 @@
 .signal-number {
   padding: 10px 0 12px;
 }
-.signal-number strong {
-  font-size: 38px;
-}
 .signal-connections {
   padding: 10px 0 3px;
 }
@@ -1244,9 +1238,6 @@
   }
 }
 @media (max-width: 650px) {
-  .signal-number strong {
-    font-size: clamp(24px, 5.5vw, 30px);
-  }
   .signal-chart .chart-shell {
     min-height: 230px;
   }
