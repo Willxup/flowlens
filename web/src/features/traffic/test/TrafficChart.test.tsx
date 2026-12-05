@@ -72,7 +72,15 @@ describe("TrafficChart", () => {
   });
 
   it("fully configures each chart instance recreated by StrictMode", () => {
-    render(
+    const createInstance = () => ({
+      setOption: vi.fn(),
+      resize: vi.fn(),
+      dispose: vi.fn(),
+    });
+    const first = createInstance();
+    const second = createInstance();
+    init.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const { rerender, unmount } = render(
       <StrictMode>
         <TrafficChart
           mode="live"
@@ -81,9 +89,9 @@ describe("TrafficChart", () => {
       </StrictMode>,
     );
     expect(init).toHaveBeenCalledTimes(2);
-    expect(chart.setOption).toHaveBeenCalledTimes(2);
-    for (const [option] of chart.setOption.mock.calls) {
-      expect(option).toEqual(
+    for (const instance of [first, second]) {
+      expect(instance.setOption).toHaveBeenCalledOnce();
+      expect(instance.setOption.mock.calls[0]![0]).toEqual(
         expect.objectContaining({
           grid: expect.any(Object),
           yAxis: expect.any(Object),
@@ -94,6 +102,31 @@ describe("TrafficChart", () => {
         }),
       );
     }
+    expect(first.dispose).toHaveBeenCalledOnce();
+    expect(second.dispose).not.toHaveBeenCalled();
+    rerender(
+      <StrictMode>
+        <TrafficChart
+          mode="live"
+          live={[{ timestamp: 2, upload: 3, download: 4 }]}
+        />
+      </StrictMode>,
+    );
+    expect(init).toHaveBeenCalledTimes(2);
+    expect(first.setOption).toHaveBeenCalledOnce();
+    expect(second.setOption).toHaveBeenCalledTimes(2);
+    expect(second.setOption.mock.calls[1]![0]).toEqual(
+      expect.objectContaining({
+        series: [
+          { id: "live-download", data: [4] },
+          { id: "live-upload", data: [3] },
+        ],
+      }),
+    );
+    expect(second.setOption.mock.calls[1]![0]).not.toHaveProperty("grid");
+    unmount();
+    expect(first.dispose).toHaveBeenCalledOnce();
+    expect(second.dispose).toHaveBeenCalledOnce();
   });
   it("renders live speed as smooth monotone curves without bridging gaps", async () => {
     render(
