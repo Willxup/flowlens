@@ -1,4 +1,5 @@
 import { render, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import type { ByteString } from "../../../api/contracts";
 import type { HistoricalChartPoint } from "../../history/model";
 import { TrafficChart } from "../TrafficChart";
@@ -70,6 +71,30 @@ describe("TrafficChart", () => {
     vi.unstubAllGlobals();
   });
 
+  it("fully configures each chart instance recreated by StrictMode", () => {
+    render(
+      <StrictMode>
+        <TrafficChart
+          mode="live"
+          live={[{ timestamp: 1, upload: 1, download: 2 }]}
+        />
+      </StrictMode>,
+    );
+    expect(init).toHaveBeenCalledTimes(2);
+    expect(chart.setOption).toHaveBeenCalledTimes(2);
+    for (const [option] of chart.setOption.mock.calls) {
+      expect(option).toEqual(
+        expect.objectContaining({
+          grid: expect.any(Object),
+          yAxis: expect.any(Object),
+          series: expect.arrayContaining([
+            expect.objectContaining({ id: "live-download", type: "line" }),
+            expect.objectContaining({ id: "live-upload", type: "line" }),
+          ]),
+        }),
+      );
+    }
+  });
   it("renders live speed as smooth monotone curves without bridging gaps", async () => {
     render(
       <TrafficChart
