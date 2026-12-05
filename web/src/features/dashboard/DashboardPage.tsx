@@ -132,6 +132,27 @@ export function DashboardPage({
   }, [selection.kind]);
 
   const liveMode = selection.kind === "live";
+  useEffect(() => {
+    if (workspace !== "health" || liveMode) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof window.setTimeout>;
+    const refresh = async () => {
+      try {
+        const next = await source.status(controller.signal);
+        if (!controller.signal.aborted) setStatus(next);
+      } catch (error) {
+        if (error instanceof UnauthorizedError) onUnauthorized();
+      } finally {
+        if (!controller.signal.aborted)
+          timer = window.setTimeout(refresh, 10_000);
+      }
+    };
+    void refresh();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [workspace, liveMode, source, onUnauthorized]);
   const live = useLiveViewModel(
     source,
     status,
