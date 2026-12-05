@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import type { FlowLensDataSource } from "../api/source";
 import { LoginPage } from "../features/auth/LoginPage";
+import { LoadingScreen } from "./LoadingScreen";
 
 const DashboardPage = lazy(async () => {
   const module = await import("../features/dashboard/DashboardPage");
@@ -13,9 +14,7 @@ export function App({ source }: { source: FlowLensDataSource }) {
   if (login)
     return <LoginPage source={source} onAuthenticated={() => navigate("/")} />;
   return (
-    <Suspense
-      fallback={<main className="loading-screen">正在加载 FlowLens…</main>}
-    >
+    <Suspense fallback={<LoadingScreen />}>
       <DashboardPage
         source={source}
         onUnauthorized={() => navigate("/login")}

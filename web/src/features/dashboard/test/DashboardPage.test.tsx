@@ -1,4 +1,11 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type {
   HistoricalSelection,
@@ -6,6 +13,7 @@ import type {
   OverviewResponse,
 } from "../../../api/contracts";
 import { UnauthorizedError } from "../../../api/production";
+import type { FlowLensDataSource } from "../../../api/source";
 import { DemoDataSource } from "../../../demo/source";
 import { DashboardPage } from "../DashboardPage";
 
@@ -128,6 +136,68 @@ describe("DashboardPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Top K 之外")).toBeInTheDocument();
     expect(screen.getAllByText("sing-box 1.12.0")).toHaveLength(2);
+  });
+
+  it.each([
+    ["ok", "采集运行正常", "is-ok"],
+    ["degraded", "采集处于降级状态", "is-degraded"],
+    ["failed", "采集不可用", "is-failed"],
+  ] as const)(
+    "styles the %s health heading",
+    async (status, title, className) => {
+      const user = userEvent.setup();
+      const source = new DemoDataSource();
+      const snapshot = await source.status();
+      vi.spyOn(source, "status").mockResolvedValue({ ...snapshot, status });
+      render(<DashboardPage source={source} onUnauthorized={vi.fn()} />);
+      await user.click(
+        navigation().getByRole("button", { name: /质量与存储/ }),
+      );
+      expect(await screen.findByRole("heading", { name: title })).toHaveClass(
+        "health-status",
+        className,
+      );
+    },
+  );
+
+  it("refreshes health status in a historical range and stops on leaving", async () => {
+    const user = userEvent.setup();
+    const source: FlowLensDataSource = new DemoDataSource();
+    const snapshot = await source.status();
+    const status = vi.spyOn(source, "status").mockResolvedValue(snapshot);
+    render(<DashboardPage source={source} onUnauthorized={vi.fn()} />);
+    await user.click(navigation().getByRole("button", { name: /历史分析/ }));
+    status.mockClear();
+    status.mockResolvedValue({ ...snapshot, status: "degraded" });
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        fireEvent.click(
+          navigation().getByRole("button", { name: /质量与存储/ }),
+        );
+      });
+      expect(status).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole("heading", { name: "采集处于降级状态" }),
+      ).toHaveClass("is-degraded");
+      status.mockResolvedValue({ ...snapshot, status: "failed" });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+      expect(status).toHaveBeenCalledTimes(2);
+      expect(screen.getByRole("heading", { name: "采集不可用" })).toHaveClass(
+        "is-failed",
+      );
+      const signal = status.mock.calls[1]![0];
+      fireEvent.click(navigation().getByRole("button", { name: /历史分析/ }));
+      expect(signal?.aborted).toBe(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+      });
+      expect(status).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("searches targets and keeps aliases available", async () => {

@@ -55,6 +55,9 @@ export const TrafficChart = memo(function TrafficChart({
     if (element === null) return;
     const chart = echarts.init(element, undefined, { renderer: "svg" });
     chartReference.current = chart;
+    // Configuration belongs to this instance, not a previous StrictMode mount.
+    configuration.current = "";
+    seriesShapeReference.current = null;
     let resizeFrame = 0;
     const resize = () => {
       cancelAnimationFrame(resizeFrame);

@@ -245,21 +245,15 @@
   margin-bottom: 6px;
 }
 .page-title {
-  font-size: clamp(2rem, 3vw, 3.2rem);
+  font-size: 24px;
   line-height: 1.12;
   letter-spacing: -0.07em;
   font-weight: 760;
-}
-.workspace-intro {
-  margin-top: 9px;
-  color: var(--muted);
-  font-size: 0.83rem;
 }
 .head-live-label {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 23px;
   padding: 10px 13px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -385,7 +379,7 @@
   display: block;
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: clamp(2.4rem, 4vw, 4.8rem);
+  font-size: 38px;
   line-height: 1.1;
   letter-spacing: -0.08em;
   font-weight: 650;
@@ -767,13 +761,17 @@
 }
 .health-lead h2 {
   margin: 7px 0 6px;
-  font-size: clamp(1.4rem, 2vw, 2.2rem);
+  font-size: 20px;
   letter-spacing: -0.05em;
 }
-.health-lead p {
-  max-width: 650px;
-  font-size: 0.82rem;
-  line-height: 1.7;
+.health-status.is-ok {
+  color: var(--green);
+}
+.health-status.is-degraded {
+  color: var(--upload);
+}
+.health-status.is-failed {
+  color: var(--danger);
 }
 .health-tags {
   display: flex;
@@ -882,9 +880,6 @@
     grid-template-columns: minmax(225px, 0.8fr) minmax(0, 1.2fr);
     gap: 15px;
   }
-  .signal-number strong {
-    font-size: clamp(2rem, 3.3vw, 3rem);
-  }
   .history-details,
   .health-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -927,9 +922,6 @@
     display: block;
     margin-bottom: 22px;
   }
-  .workspace-intro {
-    max-width: 400px;
-  }
   .head-live-label {
     width: fit-content;
     margin-top: 20px;
@@ -938,7 +930,7 @@
     margin-top: 19px;
   }
   .page-title {
-    font-size: 2rem;
+    font-size: 22px;
   }
   .signal-stage {
     padding: 18px 17px 0;
@@ -958,7 +950,7 @@
     min-width: 0;
   }
   .signal-number strong {
-    font-size: clamp(1.55rem, 6vw, 2.5rem);
+    font-size: clamp(24px, 5.5vw, 30px);
   }
   .signal-number small {
     display: none;
@@ -1108,9 +1100,6 @@
 .signal-number {
   padding: 10px 0 12px;
 }
-.signal-number strong {
-  font-size: clamp(2.3rem, 3.4vw, 3.7rem);
-}
 .signal-connections {
   padding: 10px 0 3px;
 }
@@ -1236,9 +1225,6 @@
   }
 }
 @media (max-width: 650px) {
-  .signal-number strong {
-    font-size: clamp(1.55rem, 6vw, 2.5rem);
-  }
   .signal-chart .chart-shell {
     min-height: 230px;
   }
