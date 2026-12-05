@@ -627,7 +627,9 @@ export function DashboardPage({
         <div className="health-workspace workspace-enter">
           <section className="health-lead">
             <span className="eyebrow">OBSERVATION INTEGRITY</span>
-            <h2>
+            <h2
+              className={`health-status ${status.status === "ok" ? "is-ok" : status.status === "degraded" ? "is-degraded" : "is-failed"}`}
+            >
               {status.status === "ok"
                 ? "采集运行正常"
                 : status.status === "degraded"

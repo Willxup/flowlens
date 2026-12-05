@@ -769,6 +769,15 @@
   font-size: 20px;
   letter-spacing: -0.05em;
 }
+.health-status.is-ok {
+  color: var(--green);
+}
+.health-status.is-degraded {
+  color: var(--warning);
+}
+.health-status.is-failed {
+  color: var(--danger);
+}
 .health-lead p {
   max-width: 650px;
   font-size: 0.82rem;

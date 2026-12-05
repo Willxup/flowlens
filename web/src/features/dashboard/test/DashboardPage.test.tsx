@@ -130,6 +130,28 @@ describe("DashboardPage", () => {
     expect(screen.getAllByText("sing-box 1.12.0")).toHaveLength(2);
   });
 
+  it.each([
+    ["ok", "采集运行正常", "is-ok"],
+    ["degraded", "采集处于降级状态", "is-degraded"],
+    ["failed", "采集不可用", "is-failed"],
+  ] as const)(
+    "styles the %s health heading",
+    async (status, title, className) => {
+      const user = userEvent.setup();
+      const source = new DemoDataSource();
+      const snapshot = await source.status();
+      vi.spyOn(source, "status").mockResolvedValue({ ...snapshot, status });
+      render(<DashboardPage source={source} onUnauthorized={vi.fn()} />);
+      await user.click(
+        navigation().getByRole("button", { name: /质量与存储/ }),
+      );
+      expect(await screen.findByRole("heading", { name: title })).toHaveClass(
+        "health-status",
+        className,
+      );
+    },
+  );
+
   it("searches targets and keeps aliases available", async () => {
     const user = userEvent.setup();
     render(

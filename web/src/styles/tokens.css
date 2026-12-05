@@ -51,6 +51,7 @@
   --violet: #a5a3e7;
   --violet-soft: rgba(165, 163, 231, 0.12);
   --indigo: #a5a3e7;
+  --warning: #f2cf66;
   --danger: #ff887f;
   --danger-soft: rgba(255, 136, 127, 0.14);
   --focus-ring: #93bbff;
@@ -109,6 +110,7 @@
   --violet: #655ba0;
   --violet-soft: rgba(101, 91, 160, 0.1);
   --indigo: #655ba0;
+  --warning: #856400;
   --danger: #ae3b30;
   --danger-soft: rgba(174, 59, 48, 0.1);
   --focus-ring: #255dc7;
@@ -155,6 +157,7 @@
     --violet: #655ba0;
     --violet-soft: rgba(101, 91, 160, 0.1);
     --indigo: #655ba0;
+    --warning: #856400;
     --danger: #ae3b30;
     --danger-soft: rgba(174, 59, 48, 0.1);
     --focus-ring: #255dc7;
