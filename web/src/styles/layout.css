@@ -250,11 +250,6 @@
   letter-spacing: -0.07em;
   font-weight: 760;
 }
-.workspace-intro {
-  margin-top: 9px;
-  color: var(--muted);
-  font-size: 0.83rem;
-}
 .head-live-label {
   display: flex;
   align-items: center;
@@ -778,11 +773,6 @@
 .health-status.is-failed {
   color: var(--danger);
 }
-.health-lead p {
-  max-width: 650px;
-  font-size: 0.82rem;
-  line-height: 1.7;
-}
 .health-tags {
   display: flex;
   flex-wrap: wrap;
@@ -931,9 +921,6 @@
   .workspace-head {
     display: block;
     margin-bottom: 22px;
-  }
-  .workspace-intro {
-    max-width: 400px;
   }
   .head-live-label {
     width: fit-content;
