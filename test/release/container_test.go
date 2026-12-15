@@ -13,7 +13,8 @@ func TestDockerfileIsCrossCompiledAndCarriesReleaseMetadata(t *testing.T) {
 	contents := readRepositoryFile(t, "Dockerfile")
 	required := []string{
 		"FROM --platform=$BUILDPLATFORM node:24-alpine AS web-build",
-		"FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine AS build",
+		"FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build",
+		"corepack install --global pnpm@11 && pnpm --dir web install --frozen-lockfile",
 		"ARG TARGETOS",
 		"ARG TARGETARCH",
 		"CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath",

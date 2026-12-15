@@ -3,9 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "packageManager": "pnpm@11.9.0",
   "engines": {
-    "node": ">=24.22.1"
+    "node": ">=24.22.1",
+    "pnpm": ">=11.9.0 <12"
   },
   "scripts": {
     "build:app": "VITE_FLOWLENS_MODE=app vite build --mode app",
@@ -20,21 +20,21 @@
     "typecheck": "tsc -p tsconfig.app.json --noEmit"
   },
   "dependencies": {
-    "echarts": "6.0.0",
-    "react": "19.1.1",
-    "react-dom": "19.1.1"
+    "echarts": "^6.0.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "6.6.3",
-    "@testing-library/react": "16.3.0",
-    "@testing-library/user-event": "14.6.1",
-    "@types/react": "19.1.9",
-    "@types/react-dom": "19.1.7",
-    "@vitejs/plugin-react": "4.6.0",
-    "jsdom": "26.1.0",
-    "prettier": "3.6.2",
-    "typescript": "5.8.3",
-    "vite": "7.0.6",
-    "vitest": "3.2.4"
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^4.6.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.6.2",
+    "typescript": "^6.0.3",
+    "vite": "^7.0.6",
+    "vitest": "^3.2.4"
   }
 }

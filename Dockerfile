@@ -8,11 +8,11 @@ ARG BUILD_DATE=unknown
 FROM --platform=$BUILDPLATFORM node:24-alpine AS web-build
 WORKDIR /src
 COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./web/
-RUN corepack enable && corepack prepare pnpm@11.9.0 --activate && pnpm --dir web install --frozen-lockfile
+RUN corepack enable && corepack install --global pnpm@11 && pnpm --dir web install --frozen-lockfile
 COPY web ./web
 RUN pnpm --dir web build:app
 
-FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION

@@ -102,14 +102,15 @@ FlowLens 只负责观测。它不会配置 sing-box、对外暴露 Clash API 或
 
 ### 前置依赖
 
-- Go 1.26.10
+- Go 1.26.x（最低 1.26.10）
 - Node.js >=24.22.1（本地无需固定精确版本）
-- pnpm 11.9.0
+- pnpm 11.x（最低 11.9.0）
 
 ### 构建与验证
 
 ```bash
 corepack enable
+corepack install --global pnpm@11
 make deps
 make check
 ```
