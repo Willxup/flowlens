@@ -2,6 +2,7 @@ package release_test
 
 import (
 	"encoding/json"
+	"go/version"
 	"reflect"
 	"strings"
 	"testing"
@@ -49,27 +50,30 @@ func TestWorkflowsUseNode24ActionReleases(t *testing.T) {
 }
 
 func TestGoSecurityBaseline(t *testing.T) {
-	// CVE-2026-111943 is fixed in Go 1.26.10. Require the patched
-	// version for local builds as well as the release fixture image.
-	for _, test := range []struct {
-		path string
-		want string
-	}{
-		{"go.mod", "go 1.26.10"},
-		{"test/release/fixture/Dockerfile", "FROM golang:1.26.10-alpine AS build"},
-	} {
-		t.Run(test.path, func(t *testing.T) {
-			if !hasLine(readRepositoryFile(t, test.path), test.want) {
-				t.Errorf("%s missing %q", test.path, test.want)
-			}
-		})
+	// The go directive is a security floor. Builds follow the current 1.26 patch.
+	var minimum string
+	for line := range strings.SplitSeq(readRepositoryFile(t, "go.mod"), "\n") {
+		if value, ok := strings.CutPrefix(line, "go "); ok {
+			minimum = "go" + strings.TrimSpace(value)
+		}
+		if strings.HasPrefix(line, "toolchain ") {
+			t.Error("go.mod must not pin a toolchain")
+		}
+	}
+	if version.Lang(minimum) != "go1.26" || version.Compare(minimum, "go1.26.10") < 0 {
+		t.Errorf("go.mod minimum = %q, want Go 1.26.10 or newer in the 1.26 series", minimum)
+	}
+	if !hasLine(readRepositoryFile(t, "test/release/fixture/Dockerfile"), "FROM golang:1.26-alpine AS build") {
+		t.Error("release fixture must follow Go 1.26 patches")
 	}
 }
 
-func TestNodeRequiresMinimumVersionWithoutLocalPin(t *testing.T) {
+func TestFrontendToolchainsWithoutLocalPins(t *testing.T) {
 	var manifest struct {
-		Engines struct {
+		PackageManager string `json:"packageManager"`
+		Engines        struct {
 			Node string `json:"node"`
+			PNPM string `json:"pnpm"`
 		} `json:"engines"`
 	}
 	if err := json.Unmarshal([]byte(readRepositoryFile(t, "web/package.json")), &manifest); err != nil {
@@ -77,6 +81,9 @@ func TestNodeRequiresMinimumVersionWithoutLocalPin(t *testing.T) {
 	}
 	if manifest.Engines.Node != ">=24.22.1" {
 		t.Errorf("Node engine = %q, want minimum-only constraint >=24.22.1", manifest.Engines.Node)
+	}
+	if manifest.PackageManager != "" || manifest.Engines.PNPM != ">=11.9.0 <12" {
+		t.Error("use engines.pnpm to allow updates within pnpm 11 without a packageManager pin")
 	}
 	if !hasLine(readRepositoryFile(t, "web/pnpm-workspace.yaml"), "engineStrict: true") {
 		t.Error("pnpm must enforce the Node engine requirement during dependency installation")
@@ -100,10 +107,9 @@ func TestCIWorkflowRunsProductAndReleaseChecksWithoutDeploymentPermissions(t *te
 	for _, value := range []string{
 		"pull_request:",
 		"branches: [main]",
-		"go-version: \"1.26.10\"",
+		"go-version: \"1.26.x\"",
 		"node-version: \"24.x\"",
-		"check-latest: true",
-		"version: 11.9.0",
+		"version: \"11\"",
 		"make check",
 		"CGO_ENABLED=0",
 		"go mod verify",
@@ -114,6 +120,9 @@ func TestCIWorkflowRunsProductAndReleaseChecksWithoutDeploymentPermissions(t *te
 		}
 	}
 	for _, step := range strings.Split(contents, "\n      - ") {
+		if (strings.Contains(step, "uses: actions/setup-node@") || strings.Contains(step, "uses: actions/setup-go@")) && !strings.Contains(step, "check-latest: true") {
+			t.Error("Go and Node.js setup must both check for the latest patch")
+		}
 		if strings.Contains(step, "uses: actions/setup-node@") && strings.Contains(step, "cache: false") {
 			t.Error("setup-node cache input must be omitted or name npm, yarn, or pnpm")
 		}

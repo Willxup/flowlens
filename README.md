@@ -102,14 +102,15 @@ FlowLens is an observer. It does not configure sing-box, expose the Clash API, o
 
 ### Prerequisites
 
-- Go 1.26.10
+- Go 1.26.x (minimum 1.26.10)
 - Node.js >=24.22.1 (no exact local version required)
-- pnpm 11.9.0
+- pnpm 11.x (minimum 11.9.0)
 
 ### Build and Verify
 
 ```bash
 corepack enable
+corepack install --global pnpm@11
 make deps
 make check
 ```
